@@ -1,4 +1,4 @@
-from rest_framework import generics, status
+from rest_framework import generics, status, serializers
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
 from rest_framework_simplejwt.views import TokenObtainPairView
@@ -25,7 +25,21 @@ class RegisterView(generics.CreateAPIView):
 
 # Login Serializer
 class LoginSerializer(TokenObtainPairSerializer):
-    pass
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Add email field and make username optional
+        self.fields[self.username_field] = serializers.CharField(required=False)
+        self.fields['email'] = serializers.EmailField(required=False, write_only=True)
+
+    def validate(self, attrs):
+        email = attrs.get('email')
+        username = attrs.get('username')
+
+        # If email is provided but username is not, map it to username
+        if email and not username:
+            attrs[self.username_field] = email
+
+        return super().validate(attrs)
 
 
 # Login API

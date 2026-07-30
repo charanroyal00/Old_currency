@@ -6,6 +6,8 @@ from django.utils import timezone
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
+    shop_name = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    gst_number = serializers.CharField(write_only=True, required=False, allow_blank=True)
 
     class Meta:
         model = User
@@ -14,10 +16,15 @@ class RegisterSerializer(serializers.ModelSerializer):
             'email',
             'password',
             'phone',
-            'role'
+            'role',
+            'shop_name',
+            'gst_number'
         ]
 
     def create(self, validated_data):
+        shop_name = validated_data.pop('shop_name', '')
+        gst_number = validated_data.pop('gst_number', '')
+
         user = User.objects.create_user(
             username=validated_data['username'],
             email=validated_data['email'],
@@ -25,6 +32,14 @@ class RegisterSerializer(serializers.ModelSerializer):
             phone=validated_data.get('phone', ''),
             role=validated_data.get('role', 'customer')
         )
+
+        if user.role == 'seller':
+            from .models import SellerProfile
+            SellerProfile.objects.create(
+                user=user,
+                shop_name=shop_name or f"{user.username}'s Shop",
+                gst_number=gst_number
+            )
         return user
 
 

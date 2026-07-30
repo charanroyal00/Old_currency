@@ -7,6 +7,8 @@ const AdminLogin = () => {
   const [showPassword, setShowPassword] = useState(false)
   const [formData, setFormData] = useState({ email: '', password: '' })
   const [errors, setErrors] = useState({ email: '', password: '' })
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
 
   const validate = () => {
     const newErrors = { email: '', password: '' }
@@ -38,11 +40,39 @@ const AdminLogin = () => {
     setErrors((prev) => ({ ...prev, [name]: '' }))
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (validate()) {
-      // TODO: connect to Django API POST /api/login/
+    if (!validate()) return
+
+    setLoading(true)
+    setError(null)
+    try {
+      const response = await fetch('http://localhost:8000/api/login/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password,
+        }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.detail || 'Login failed. Please check your credentials.')
+      }
+
+      localStorage.setItem('accessToken', data.access)
+      localStorage.setItem('refreshToken', data.refresh)
+      localStorage.setItem('userRole', 'admin')
+
       navigate('/dashboard')
+    } catch (err: any) {
+      setError(err.message || 'An error occurred during login.')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -67,6 +97,17 @@ const AdminLogin = () => {
               Old Currency Marketplace — Admin Access
             </p>
           </div>
+
+          {error && (
+            <div className="mb-4 rounded-lg bg-red-500/10 p-3 text-xs text-red-400 border border-red-500/20 font-sans">
+              {error}
+            </div>
+          )}
+          {loading && (
+            <div className="mb-4 text-center text-xs text-gold-400 font-semibold font-sans">
+              Signing in...
+            </div>
+          )}
 
           {/* Form */}
           <form onSubmit={handleSubmit} noValidate>

@@ -39,6 +39,8 @@ const SellerRegister = () => {
   const [currentStep, setCurrentStep] = useState(0)
   const [formData, setFormData] = useState<RegistrationData>(initialData)
   const [submitted, setSubmitted] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
 
   const updateData = (fields: Partial<RegistrationData>) => {
     setFormData((prev) => ({ ...prev, ...fields }))
@@ -47,9 +49,44 @@ const SellerRegister = () => {
   const nextStep = () => setCurrentStep((s) => Math.min(s + 1, STEPS.length - 1))
   const prevStep = () => setCurrentStep((s) => Math.max(s - 1, 0))
 
-  const handleSubmit = () => {
-    // TODO: connect to Django API POST /api/register/
-    setSubmitted(true)
+  const handleSubmit = async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const response = await fetch('http://localhost:8000/api/register/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          username: formData.email,
+          email: formData.email,
+          password: formData.password,
+          phone: formData.phone,
+          role: 'seller',
+          shop_name: formData.shopName,
+          gst_number: formData.gstNumber,
+        }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        let errorMsg = 'Registration failed. '
+        if (data) {
+          errorMsg += Object.entries(data)
+            .map(([key, val]) => `${key}: ${Array.isArray(val) ? val.join(', ') : val}`)
+            .join('; ')
+        }
+        throw new Error(errorMsg)
+      }
+
+      setSubmitted(true)
+    } catch (err: any) {
+      setError(err.message || 'An error occurred during registration.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   if (submitted) {
@@ -116,6 +153,16 @@ const SellerRegister = () => {
 
         {/* Step Card */}
         <div className="rounded-2xl border-2 border-cream-300 bg-white p-6 shadow-md md:p-8">
+          {error && (
+            <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 font-sans text-sm text-red-800">
+              {error}
+            </div>
+          )}
+          {loading && (
+            <div className="mb-6 flex justify-center items-center py-2 text-gold-600 font-sans text-sm font-semibold">
+              Submitting application... Please wait.
+            </div>
+          )}
           {currentStep === 0 && <StepBasicInfo data={formData} onChange={updateData} onNext={nextStep} />}
           {currentStep === 1 && <StepShopDetails data={formData} onChange={updateData} onNext={nextStep} onBack={prevStep} />}
           {currentStep === 2 && <StepKYC data={formData} onChange={updateData} onNext={nextStep} onBack={prevStep} />}
@@ -130,5 +177,7 @@ const SellerRegister = () => {
     </div>
   )
 }
+
+
 
 export default SellerRegister

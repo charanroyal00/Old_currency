@@ -19,6 +19,8 @@ function App() {
         <Route path="/admin/login"    element={<AdminLogin />} />
         <Route path="/seller/login"   element={<SellerLogin />} />
         <Route path="/seller/register" element={<SellerRegister />} />
+        <Route path="/auth/login"      element={<Navigate to="/seller/login" replace />} />
+        <Route path="/auth/register"   element={<Navigate to="/seller/register" replace />} />
 
         {/* Dashboard Routes */}
         <Route path="/" element={<DashboardLayout />}>
@@ -31,6 +33,9 @@ function App() {
           <Route path="analytics"  element={<Analytics />} />
           <Route path="settings"   element={<Settings />} />
         </Route>
+        
+        {/* Wildcard Fallback */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
   )
