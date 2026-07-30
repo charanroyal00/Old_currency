@@ -1,5 +1,6 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import DashboardLayout from './components/layout/DashboardLayout'
+import LandingPage from './pages/LandingPage'
 import AdminLogin from './pages/auth/AdminLogin'
 import SellerLogin from './pages/auth/SellerLogin'
 import SellerRegister from './pages/auth/SellerRegister'
@@ -15,6 +16,9 @@ function App() {
   return (
     <Router>
       <Routes>
+        {/* Landing Page */}
+        <Route path="/" element={<LandingPage />} />
+
         {/* Auth Routes */}
         <Route path="/admin/login"    element={<AdminLogin />} />
         <Route path="/seller/login"   element={<SellerLogin />} />
@@ -23,15 +27,14 @@ function App() {
         <Route path="/auth/register"   element={<Navigate to="/seller/register" replace />} />
 
         {/* Dashboard Routes */}
-        <Route path="/" element={<DashboardLayout />}>
-          <Route index element={<Navigate to="/dashboard" replace />} />
-          <Route path="dashboard"  element={<Dashboard />} />
-          <Route path="products"   element={<Products />} />
-          <Route path="orders"     element={<Orders />} />
-          <Route path="sellers"    element={<Sellers />} />
-          <Route path="customers"  element={<Customers />} />
-          <Route path="analytics"  element={<Analytics />} />
-          <Route path="settings"   element={<Settings />} />
+        <Route element={<DashboardLayout />}>
+          <Route path="/dashboard"  element={<Dashboard />} />
+          <Route path="/products"   element={<Products />} />
+          <Route path="/orders"     element={<Orders />} />
+          <Route path="/sellers"    element={<Sellers />} />
+          <Route path="/customers"  element={<Customers />} />
+          <Route path="/analytics"  element={<Analytics />} />
+          <Route path="/settings"   element={<Settings />} />
         </Route>
         
         {/* Wildcard Fallback */}
